@@ -1,0 +1,26 @@
+# COBOL Accounting System Test Plan
+
+| Test Case ID | Test Case Description | Pre-conditions | Test Steps | Expected Result | Actual Result | Status (Pass/Fail) | Comments |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-001 | Application starts and displays the account menu | Application is compiled and executable | 1. Start the COBOL application.<br>2. Observe the opening screen. | The account management menu is displayed with options 1 (View Balance), 2 (Credit Account), 3 (Debit Account), and 4 (Exit). | Pending execution | Not Run | |
+| TC-002 | View the initial student account balance | Application has just started and no transactions have occurred | 1. Enter `1` at the menu.<br>2. Review the displayed balance. | The current balance is displayed as `001000.00`, representing an initial balance of 1000.00. | 001000.00 | Pass | Observed during COBOL runtime validation. |
+| TC-003 | Credit the account with a valid amount | Application has started with the initial balance of 1000.00 | 1. Enter `2`.<br>2. Enter `250.50` as the credit amount.<br>3. Review the displayed balance.<br>4. Enter `1` to view the balance again. | The account is credited and the new balance is `001250.50`. A subsequent balance view confirms 1250.50. | 001250.50 | Pass | Observed during COBOL runtime validation. |
+| TC-004 | Credit the account with zero | Account has a known balance of 1000.00 | 1. Enter `2`.<br>2. Enter `0` as the credit amount.<br>3. Enter `1` to view the balance. | The balance remains unchanged at 1000.00 and the account confirms that the credit completed. | Pending stakeholder validation | Not Run | Zero-credit boundary case. |
+| TC-005 | Debit the account with an amount less than the balance | Account balance is at least 100.25 | 1. Enter `3`.<br>2. Enter `100.25` as the debit amount.<br>3. Review the displayed balance.<br>4. Enter `1` to view the balance again. | The account is debited by 100.25 and the new balance equals the prior balance minus 100.25. | 001150.25 after credit test | Pass | Observed after a credit of 250.50 followed by a debit of 100.25. |
+| TC-006 | Debit the account by the exact available balance | Account has a known positive balance, for example 100.00 | 1. Enter `3`.<br>2. Enter the exact current balance as the debit amount.<br>3. Enter `1` to view the balance. | The debit is accepted and the balance becomes 0.00. No insufficient-funds message is displayed. | Pending stakeholder validation | Not Run | Boundary test for the greater-than-or-equal-to rule. |
+| TC-007 | Reject a debit greater than the available balance | Account balance is 1250.50 | 1. Enter `3`.<br>2. Enter `2000` as the debit amount.<br>3. Review the displayed message.<br>4. Enter `1` to view the balance. | The debit is rejected with `Insufficient funds for this debit.`, and the balance remains 1250.50. | Balance remained 001250.50 | Pass | Observed during COBOL runtime validation. |
+| TC-008 | Debit a zero amount | Account has a known balance | 1. Enter `3`.<br>2. Enter `0` as the debit amount.<br>3. Enter `1` to view the balance. | The debit is accepted because 0 is not greater than the balance, and the account balance remains unchanged. | Pending stakeholder validation | Not Run | Zero-debit boundary case. |
+| TC-009 | Reject an invalid menu choice | Application is displaying the account menu | 1. Enter an unsupported menu value, such as `5`.<br>2. Observe the displayed message.<br>3. Continue by selecting a valid option. | The application displays `Invalid choice, please select 1-4.` and the account remains unchanged. The menu is displayed again. | Pending stakeholder validation | Not Run | Test 0 and numeric values outside 1-4 where possible. |
+| TC-010 | Exit the application | Application is displaying the account menu | 1. Enter `4`.<br>2. Observe the closing screen. | The application displays `Exiting the program. Goodbye!` and terminates. | Exiting the program. Goodbye! | Pass | Observed during COBOL runtime validation. |
+| TC-011 | Balance remains unchanged after a rejected debit | Account balance is known, for example 1250.50 | 1. Enter `3`.<br>2. Enter an amount greater than the available balance.<br>3. Enter `1` to view the balance. | The stored balance is not updated and the previous balance is shown. | Pending stakeholder validation | Not Run | This also verifies that insufficient funds does not write a negative balance. |
+| TC-012 | Account is in-memory only and resets between executions | Application has been run and a credit or debit transaction has changed the balance | 1. End the application.<br>2. Start it again.<br>3. Enter `1` to view the balance. | The account starts again with the initial balance of 1000.00 because `DataProgram` stores `STORAGE-BALANCE` in memory only. | Pending stakeholder validation | Not Run | Persistence is not required by the current implementation. |
+
+## Business Rule Summary
+
+- Initial balance: `1000.00`
+- Credits increase the account balance.
+- Debits are allowed only when the debit amount is less than or equal to the current balance.
+- Insufficient-funds debits do not change the balance.
+- The implementation does not allow a debit to create a negative balance.
+- Invalid menu selections show an error and return to the menu.
+- The application supports one in-memory account with no student ID or persistent storage.
